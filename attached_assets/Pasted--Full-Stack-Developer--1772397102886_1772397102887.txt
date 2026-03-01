@@ -1,0 +1,200 @@
+أنت Full-Stack Developer. ابني مشروع كامل لمنصة تعليم البرمجة للمبتدئين مع محرر أكواد تفاعلي.
+المطلوب تنفيذ: Frontend (React) + Backend (Node.js/Express) + Database (MongoDB).
+⚠️ شرط أساسي: قاعدة البيانات MongoDB فقط، ويجب تعريف الـ Schemas باستخدام Mongoose (لا تستخدم MySQL/Prisma/Sequelize أو أي نوع آخر من قواعد البيانات أو ORM).
+
+========================
+1) وصف المشروع
+========================
+منصة تعليمية لتعلم HTML و CSS و JavaScript للمبتدئين.
+تحتوي على:
+- تسجيل / تسجيل دخول للمستخدمين
+- عرض كورسات ودروس
+- داخل صفحة الدرس يوجد محرر أكواد Monaco Editor
+- تشغيل الكود وعرض الناتج مباشرة (HTML/CSS/JS)
+- تتبع تقدم الطالب (الدروس المكتملة ونسبة التقدم)
+- نظام اختبارات تفاعلي (MCQ + نتيجة/درجة)
+
+========================
+2) التقنيات المطلوبة
+========================
+Frontend:
+- React + React Router
+- UI بسيط (CSS أو Tailwind اختياري)
+- Monaco Editor لكتابة الأكواد داخل صفحة الدرس
+
+Backend:
+- Node.js + Express.js
+- JWT Authentication
+- Validation + Error handling
+- CORS + Security basics
+
+Database:
+- MongoDB باستخدام Mongoose فقط
+- تعريف Schemas + Models كاملة وواضحة
+
+========================
+3) هيكل المشروع المطلوب
+========================
+أنشئ مشروع في Replit بنفس الريبو يحتوي على:
+/frontend  (React app)
+/backend   (Express server)
+
+مع README يشرح:
+- كيفية التشغيل محلياً على Replit
+- كيفية إعداد متغيرات البيئة
+- كيف يتم تشغيل الفرونت والباك معاً
+
+========================
+4) متطلبات الـ Frontend
+========================
+صفحات أساسية:
+1) صفحة Landing بسيطة
+2) صفحة Register
+3) صفحة Login
+4) صفحة Courses (عرض كل الكورسات)
+5) صفحة Course Details (عرض الدروس)
+6) صفحة Lesson Page:
+   - محتوى الدرس (نص/عناوين)
+   - Monaco Editor بثلاث تبويبات: HTML / CSS / JS
+   - زر Run
+   - منطقة Preview (iframe) تعرض الناتج
+   - حفظ الكود تلقائيًا (اختياري) وربطه بالمستخدم
+7) صفحة Quiz:
+   - أسئلة اختيار من متعدد
+   - حساب الدرجة
+   - حفظ النتيجة في قاعدة البيانات
+8) Dashboard:
+   - نسبة التقدم في كل كورس
+   - الدروس المكتملة
+
+Frontend requirements:
+- استخدام Axios لطلب الـ API
+- حفظ التوكن JWT في localStorage
+- حماية صفحات داخلية (Private Routes)
+- تصميم بسيط مرتب
+
+========================
+5) متطلبات الـ Backend API
+========================
+Endpoints مطلوبة (مثال):
+Auth:
+- POST /api/auth/register
+- POST /api/auth/login
+- GET  /api/auth/me
+
+Courses & Lessons:
+- GET  /api/courses
+- GET  /api/courses/:id
+- GET  /api/lessons/:id
+
+Progress:
+- POST /api/progress/complete-lesson
+- GET  /api/progress/my
+
+Code Runs / Save:
+- POST /api/code/save   (يحفظ أكواد الطالب لكل Lesson)
+- GET  /api/code/:lessonId  (يجلب آخر كود محفوظ)
+
+Quiz:
+- GET  /api/quizzes/:lessonId
+- POST /api/quizzes/:lessonId/submit
+
+Admin/Seed (ضروري لتجربة المنصة):
+- Script seed يضيف كورسات + دروس + كويزات في MongoDB
+
+Backend requirements:
+- Middleware للتحقق JWT
+- Error middleware
+- Validation للمدخلات
+- استخدام dotenv للـ env
+
+========================
+6) MongoDB Schemas (مهم جداً)
+========================
+يجب إنشاء Schemas عبر Mongoose لهذه الكيانات على الأقل:
+
+1) UserSchema:
+- name
+- email (unique)
+- passwordHash
+- role: "student" | "admin" (افتراضي student)
+- createdAt
+
+2) CourseSchema:
+- title
+- description
+- level (beginner)
+- thumbnail
+- lessons: [ObjectId refs to Lesson]
+- createdAt
+
+3) LessonSchema:
+- courseId (ref Course)
+- title
+- content (rich text string أو markdown)
+- order (number)
+- starterCode: { html, css, js }
+- createdAt
+
+4) ProgressSchema:
+- userId (ref User)
+- courseId (ref Course)
+- completedLessons: [ObjectId refs Lesson]
+- progressPercent (number)
+- updatedAt
+
+5) CodeSnapshotSchema:
+- userId (ref User)
+- lessonId (ref Lesson)
+- html
+- css
+- js
+- updatedAt
+
+6) QuizSchema:
+- lessonId (ref Lesson)
+- questions: [
+   { questionText, options:[string], correctIndex:number }
+  ]
+
+7) QuizResultSchema:
+- userId (ref User)
+- lessonId (ref Lesson)
+- score
+- total
+- submittedAt
+
+⚠️ تأكيد: لا تستخدم SQL نهائياً، ولا تستخدم Prisma/Sequelize.
+فقط MongoDB + Mongoose Schemas.
+
+========================
+7) طريقة تشغيل الكود داخل الدرس (Run)
+========================
+تشغيل HTML/CSS/JS يتم في الـ Frontend عبر iframe:
+- عند الضغط على Run يتم تكوين HTML Document string داخل iframe يحتوي:
+  <style>CSS</style>
+  HTML
+  <script>JS</script>
+- مع حماية بسيطة: منع access للـ parent قدر الإمكان.
+
+========================
+8) متغيرات البيئة (ENV)
+========================
+Backend .env:
+- MONGO_URI=
+- JWT_SECRET=
+- PORT=5000
+
+Frontend .env:
+- VITE_API_URL أو REACT_APP_API_URL حسب الباندلر
+
+========================
+9) مطلوب ناتج نهائي
+========================
+- مشروع يعمل end-to-end
+- تسجيل/دخول + عرض كورسات/دروس + محرر + Run + تتبع تقدم + كويز
+- Seed script يضيف بيانات جاهزة
+- كود منظم (controllers/routes/models)
+- توثيق سريع في README
+
+ابدأ بتنفيذ المشروع بالكامل الآن، وأنشئ الملفات والمجلدات المطلوبة، وادمج كل شيء مع MongoDB (Mongoose) فقط.
